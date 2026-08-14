@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6-Month Keyboard Practice Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: linear-gradient(135deg, #5b4bdb, #8b5cf6);
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stat h2 {
+            margin: 0;
+            color: #5b4bdb;
+        }
+
+        .progress-container {
+            background: #ddd;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 20px;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #22c55e;
+            transition: width 0.3s;
+        }
+
+        .month {
+            background: white;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .month-header {
+            background: #5b4bdb;
+            color: white;
+            padding: 15px 20px;
+        }
+
+        .month-header h2 {
+            margin: 0 0 5px;
+        }
+
+        .week {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .week h3 {
+            color: #5b4bdb;
+            margin-top: 0;
+        }
+
+        .day {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .day:hover {
+            background: #eef0ff;
+        }
+
+        .day input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .day.completed {
+            background: #dcfce7;
+            text-decoration: line-through;
+            color: #166534;
+        }
+
+        .day-number {
+            font-weight: bold;
+            min-width: 60px;
+        }
+
+        .reset {
+            display: block;
+            margin: 20px auto 40px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #ef4444;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .reset:hover {
+            background: #dc2626;
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .day {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎹 6-Month Keyboard Practice Tracker</h1>
+    <p>Practice every day and track your progress!</p>
+</header>
+
+<div class="container">
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2 id="completed">0</h2>
+            <p>Days Completed</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="total">180</h2>
+            <p>Total Days</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="percentage">0%</h2>
+            <p>Overall Progress</p>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="schedule"></div>
+
+    <button class="reset" onclick="resetProgress()">
+        Reset All Progress
+    </button>
+
+</div>
+
+<script>
+
+const months = [
+    {
+        title: "Month 1 — Foundations",
+        goal: "Learn keyboard layout, finger technique and basic rhythm."
+    },
+    {
+        title: "Month 2 — Chords & Reading",
+        goal: "Learn basic chords and simple music reading."
+    },
+    {
+        title: "Month 3 — Scales & Coordination",
+        goal: "Improve finger independence and both-hand coordination."
+    },
+    {
+        title: "Month 4 — Playing Real Songs",
+        goal: "Learn complete songs and practice independently."
+    },
+    {
+        title: "Month 5 — Intermediate Skills",
+        goal: "Improve expression, dynamics, chords and technique."
+    },
+    {
+        title: "Month 6 — Performance & Independence",
+        goal: "Prepare a small keyboard performance."
+    }
+];
+
+const weeklyTasks = [
+
+    // Month 1
+    [
+        "Learn C-D-E-F-G-A-B notes",
+        "Practice finger numbers 1-5",
+        "Practice correct sitting and hand position",
+        "Practice right-hand exercises",
+        "Practice simple melodies",
+        "Play Ode to Joy",
+        "Review everything learned this week"
+    ],
+
+    [
+        "Practice right-hand scales",
+        "Play Mary Had a Little Lamb",
+        "Practice left-hand finger exercises",
+        "Play simple bass notes",
+        "Practice both hands separately",
+        "Play a simple song with both hands",
+        "Weekly review"
+    ],
+
+    [
+        "Practice C major scale",
+        "Practice quarter and half notes",
+        "Practice simple rhythms",
+        "Practice left-hand patterns",
+        "Combine melody and bass",
+        "Play Happy Birthday",
+        "Weekly review"
+    ],
+
+    [
+        "Practice both hands together",
+        "Practice slow metronome playing",
+        "Practice basic rhythm patterns",
+        "Practice difficult notes",
+        "Play Jingle Bells",
+        "Play all learned songs",
+        "Month 1 review"
+    ],
+
+    // Month 2
+    [
+        "Learn C major chord",
+        "Learn F major chord",
+        "Learn G major chord",
+        "Practice C-F-G changes",
+        "Learn A minor chord",
+        "Practice chord progression",
+        "Weekly review"
+    ],
+
+    [
+        "Learn D minor chord",
+        "Learn E minor chord",
+        "Practice minor chords",
+        "Practice chord transitions",
+        "Practice left-hand chords",
+        "Play a simple chord song",
+        "Weekly review"
+    ],
+
+    [
+        "Learn treble clef",
+        "Learn bass clef",
+        "Read simple notes",
+        "Practice reading rhythm",
+        "Read a simple melody",
+        "Play melody with chords",
+        "Weekly review"
+    ],
+
+    [
+        "Practice all basic chords",
+        "Practice chord changes with metronome",
+        "Play Let It Be — simplified",
+        "Practice Imagine — simplified",
+        "Practice Stand By Me — simplified",
+        "Play one complete song",
+        "Month 2 review"
+    ],
+
+    // Month 3
+    [
+        "Practice C major scale",
+        "Practice G major scale",
+        "Practice F major scale",
+        "Practice A minor scale",
+        "Practice scales with metronome",
+        "Play scales with both hands",
+        "Weekly review"
+    ],
+
+    [
+        "Practice arpeggios",
+        "Practice broken chords",
+        "Practice finger independence",
+        "Practice hands separately",
+        "Combine both hands",
+        "Practice a complete song",
+        "Weekly review"
+    ],
+
+    [
+        "Practice melody + bass",
+        "Practice melody + chords",
+        "Practice changing chords smoothly",
+        "Practice difficult sections",
+        "Increase metronome speed",
+        "Record yourself playing",
+        "Weekly review"
+    ],
+
+    [
+        "Practice all scales",
+        "Practice all chords",
+        "Practice arpeggios",
+        "Play one complete song",
+        "Play a second complete song",
+        "Perform both songs",
+        "Month 3 review"
+    ],
+
+    // Month 4
+    [
+        "Choose Song 1",
+        "Practice Song 1 right hand",
+        "Practice Song 1 left hand",
+        "Combine Song 1 hands",
+        "Practice difficult sections",
+        "Play Song 1 completely",
+        "Review Song 1"
+    ],
+
+    [
+        "Choose Song 2",
+        "Practice Song 2 right hand",
+        "Practice Song 2 left hand",
+        "Combine Song 2 hands",
+        "Practice difficult sections",
+        "Play Song 2 completely",
+        "Review Song 2"
+    ],
+
+    [
+        "Choose Song 3",
+        "Practice Song 3 right hand",
+        "Practice Song 3 left hand",
+        "Combine Song 3 hands",
+        "Practice difficult sections",
+        "Play Song 3 completely",
+        "Review Song 3"
+    ],
+
+    [
+        "Practice Song 1",
+        "Practice Song 2",
+        "Practice Song 3",
+        "Practice all difficult sections",
+        "Play all songs slowly",
+        "Play all songs normally",
+        "Month 4 review"
+    ],
+
+    // Month 5
+    [
+        "Practice dynamics",
+        "Practice soft playing",
+        "Practice loud playing",
+        "Practice crescendo",
+        "Practice expression",
+        "Apply dynamics to a song",
+        "Weekly review"
+    ],
+
+    [
+        "Practice pedal technique",
+        "Practice chord inversions",
+        "Practice broken chords",
+        "Practice rhythm patterns",
+        "Practice with metronome",
+        "Apply techniques to a song",
+        "Weekly review"
+    ],
+
+    [
+        "Practice memorization",
+        "Memorize a short section",
+        "Play without looking at hands",
+        "Practice difficult transitions",
+        "Record your performance",
+        "Analyze your recording",
+        "Weekly review"
+    ],
+
+    [
+        "Practice Song 1",
+        "Practice Song 2",
+        "Practice Song 3",
+        "Practice scales",
+        "Practice chords",
+        "Perform your favorite song",
+        "Month 5 review"
+    ],
+
+    // Month 6
+    [
+        "Choose final 3-5 songs",
+        "Practice Song 1",
+        "Practice Song 2",
+        "Practice Song 3",
+        "Practice difficult sections",
+        "Play all songs",
+        "Weekly review"
+    ],
+
+    [
+        "Practice transitions",
+        "Practice complete songs",
+        "Practice dynamics",
+        "Practice pedal",
+        "Practice tempo",
+        "Record yourself",
+        "Weekly review"
+    ],
+
+    [
+        "Practice performance order",
+        "Play without stopping",
+        "Practice expression",
+        "Practice memorization",
+        "Record full performance",
+        "Fix mistakes",
+        "Weekly review"
+    ],
+
+    [
+        "Warm-up",
+        "Practice scales",
+        "Practice chords",
+        "Play Song 1",
+        "Play Song 2",
+        "Play Song 3",
+        "🎉 Final performance!"
+    ]
+];
+
+
+// Create schedule
+function createSchedule() {
+
+    const schedule = document.getElementById("schedule");
+
+    let dayNumber = 1;
+    let weekIndex = 0;
+
+    months.forEach((month, monthIndex) => {
+
+        const monthDiv = document.createElement("div");
+        monthDiv.className = "month";
+
+        monthDiv.innerHTML = `
+            <div class="month-header">
+                <h2>${month.title}</h2>
+                <p>${month.goal}</p>
+            </div>
+        `;
+
+        for (let week = 1; week <= 4; week++) {
+
+            const weekDiv = document.createElement("div");
+            weekDiv.className = "week";
+
+            weekDiv.innerHTML = `<h3>Week ${week}</h3>`;
+
+            const tasks = weeklyTasks[weekIndex];
+
+            tasks.forEach((task) => {
+
+                const saved = localStorage.getItem("keyboardDay" + dayNumber);
+
+                const dayDiv = document.createElement("div");
+                dayDiv.className = "day";
+
+                if (saved === "completed") {
+                    dayDiv.classList.add("completed");
+                }
+
+                dayDiv.innerHTML = `
+                    <input 
+                        type="checkbox"
+                        ${saved === "completed" ? "checked" : ""}
+                        onchange="toggleDay(${dayNumber}, this)"
+                    >
+
+                    <span class="day-number">
+                        Day ${dayNumber}
+                    </span>
+
+                    <span>${task}</span>
+                `;
+
+                weekDiv.appendChild(dayDiv);
+
+                dayNumber++;
+            });
+
+            monthDiv.appendChild(weekDiv);
+            weekIndex++;
+        }
+
+        schedule.appendChild(monthDiv);
+    });
+
+    updateProgress();
+}
+
+
+// Mark/unmark a day
+function toggleDay(day, checkbox) {
+
+    if (checkbox.checked) {
+        localStorage.setItem("keyboardDay" + day, "completed");
+        checkbox.parentElement.classList.add("completed");
+    } else {
+        localStorage.removeItem("keyboardDay" + day);
+        checkbox.parentElement.classList.remove("completed");
+    }
+
+    updateProgress();
+}
+
+
+// Update progress
+function updateProgress() {
+
+    let completed = 0;
+
+    for (let i = 1; i <= 168; i++) {
+
+        if (localStorage.getItem("keyboardDay" + i) === "completed") {
+            completed++;
+        }
+    }
+
+    const total = 168;
+    const percentage = Math.round((completed / total) * 100);
+
+    document.getElementById("completed").textContent = completed;
+    document.getElementById("total").textContent = total;
+    document.getElementById("percentage").textContent = percentage + "%";
+    document.getElementById("progressBar").style.width = percentage + "%";
+}
+
+
+// Reset everything
+function resetProgress() {
+
+    if (confirm("Are you sure you want to reset all your progress?")) {
+
+        for (let i = 1; i <= 168; i++) {
+            localStorage.removeItem("keyboardDay" + i);
+        }
+
+        location.reload();
+    }
+}
+
+
+createSchedule();
+
+</script>
+
+</body>
+</html>
